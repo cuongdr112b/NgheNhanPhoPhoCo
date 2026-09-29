@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Nghệ Nhân Phở Phố Cổ - Hanoi Pho Master</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-serif-title {
+      font-family: 'Playfair Display', serif;
+    }
+    .bg-tiles {
+      background-color: #2b1f1d;
+      background-image: radial-gradient(#4a3834 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px) rotate(-2deg); }
+      40%, 80% { transform: translateX(8px) rotate(2deg); }
+    }
+    .animate-shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #78350f;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-stone-950 text-stone-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <header class="bg-stone-900/90 backdrop-blur border-b border-amber-900/40 sticky top-0 z-40 px-3 py-2 sm:px-6 sm:py-3 shadow-lg">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-amber-600 to-red-600 flex items-center justify-center text-lg shadow-md border border-amber-400/40">
+          🍜
+        </div>
+        <div>
+          <h1 class="font-serif-title text-sm sm:text-lg font-bold text-amber-100 tracking-wide leading-tight">
+            Nghệ Nhân Phở Phố Cổ
+          </h1>
+          <p class="text-[10px] sm:text-xs text-amber-400/80 font-medium">Hanoi Pho Master</p>
+        </div>
+      </div>
+
+      <!-- Action buttons & Stats -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="bg-stone-800/90 border border-amber-600/30 px-2 sm:px-3 py-1 rounded-xl flex items-center gap-1.5 shadow-inner">
+          <span class="text-[10px] sm:text-xs text-amber-400 font-bold uppercase" id="lblReputation">Uy Tín:</span>
+          <span id="scoreBadge" class="text-xs sm:text-base font-extrabold text-amber-200">0</span>
+        </div>
+        <div id="comboBadgeWrapper" class="bg-stone-800/90 border border-red-600/40 px-2 py-1 rounded-xl flex items-center gap-1 shadow-inner">
+          <span class="text-[10px] sm:text-xs text-red-400 font-black">🔥</span>
+          <span id="comboBadge" class="text-xs sm:text-sm font-black text-amber-300">x1</span>
+        </div>
+        <div class="bg-stone-800/90 border border-amber-600/30 px-2 sm:px-3 py-1 rounded-xl flex items-center gap-1 shadow-inner">
+          <span class="text-[10px] sm:text-xs text-stone-400 font-bold uppercase" id="lblTime">Giờ:</span>
+          <span id="timerBadge" class="text-xs sm:text-sm font-mono font-bold text-orange-400">60s</span>
+        </div>
+        <!-- Lang toggle -->
+        <button id="langToggleBtn" class="px-2 py-1 bg-stone-800 hover:bg-stone-700 text-xs font-bold text-amber-300 border border-amber-700/50 rounded-lg transition-colors">
+          VI
+        </button>
+        <!-- Audio toggle -->
+        <button id="soundToggleBtn" class="p-1 sm:p-1.5 bg-stone-800 hover:bg-stone-700 text-amber-400 border border-amber-700/50 rounded-lg text-xs transition-colors">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto p-2 sm:p-4 flex flex-col justify-center">
+
+    <!-- VIEW 1: START SCREEN (Giao diện tinh gọn, không nhãn dán thừa) -->
+    <div id="viewStart" class="bg-stone-900/80 border border-amber-800/40 rounded-3xl p-5 sm:p-8 text-center backdrop-blur shadow-2xl relative overflow-hidden flex flex-col items-center">
+      <!-- Mascot Avatar -->
+      <div class="relative w-28 h-28 sm:w-36 sm:h-36 mb-4 flex items-center justify-center">
+        <div class="absolute inset-0 bg-amber-500/20 rounded-full blur-xl animate-pulse"></div>
+        <div class="relative w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-b from-amber-100 to-amber-200 border-4 border-amber-600 rounded-full flex flex-col items-center justify-center shadow-xl">
+          <span class="text-3xl sm:text-5xl transform -translate-y-1">🍜</span>
+          <span class="text-xs sm:text-sm font-black text-amber-900 -mt-1 font-serif-title">Bé Phởn</span>
+        </div>
+      </div>
+
+      <h2 class="font-serif-title text-2xl sm:text-4xl font-extrabold text-amber-100 mb-2" id="heroTitle">
+        Gánh Phở Phố Cổ
+      </h2>
+      <p class="text-stone-300 text-xs sm:text-sm max-w-md mx-auto mb-6 leading-relaxed" id="heroDesc">
+        Hóa thân thành Nghệ nhân Phở Tràng An: chần bánh dẻo mướt, xếp thịt bò tươi, rắc hành hoa chẻ tơ và chan nước dùng hầm sá sùng gia truyền bách niên!
+      </p>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+        <button id="btnStartGame" class="flex-1 py-3 px-6 bg-gradient-to-r from-red-700 via-amber-600 to-amber-700 hover:from-red-600 hover:to-amber-600 text-white font-bold rounded-2xl shadow-xl border border-amber-400/40 transform active:scale-95 transition-all text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>Vào Bếp Nấu Phở</span>
+          <span>🍲</span>
+        </button>
+        <button id="btnOpenSimmer" class="py-3 px-4 bg-stone-800 hover:bg-stone-700 border border-amber-700/50 text-amber-200 font-bold rounded-2xl shadow transition-all text-sm flex items-center justify-center gap-2">
+          <span>🔥</span>
+          <span id="btnSimmerText">Hầm Sá Sùng Gia Truyền</span>
+        </button>
+      </div>
+
+      <!-- Secondary Links -->
+      <div class="flex gap-4 mt-5 text-xs text-amber-400/80">
+        <button id="btnOpenPassport" class="hover:text-amber-200 underline">📜 Hộ Chiếu Phở Phố Cổ</button>
+        <span>•</span>
+        <button id="btnOpenHowTo" class="hover:text-amber-200 underline">📖 Quy Chuẩn Tràng An</button>
+      </div>
+    </div>
+
+    <div id="viewGame" class="hidden flex flex-col gap-2 sm:gap-3">
+      
+      <!-- Customer Order Card -->
+      <div class="bg-stone-900/90 border border-amber-700/50 rounded-2xl p-2.5 sm:p-3 shadow-lg flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="customerAvatar" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-stone-800 border border-amber-600/40 flex items-center justify-center text-2xl flex-shrink-0">
+            👴
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="customerName" class="font-serif-title font-bold text-amber-100 text-xs sm:text-sm truncate">Cụ Giáo Hàng Bạc</span>
+              <span id="customerVibe" class="text-[9px] sm:text-[10px] px-1.5 py-0.2 bg-amber-950/80 text-amber-300 border border-amber-700/40 rounded-full font-medium">Sành ăn</span>
+            </div>
+            <p id="customerQuote" class="text-[11px] sm:text-xs text-stone-300 italic truncate">"Nước phải trong, nhiều hành chẻ tơ nhé!"</p>
+          </div>
+        </div>
+
+        <!-- Target Recipe Requirements -->
+        <div class="flex flex-col items-end flex-shrink-0">
+          <div class="text-[10px] text-amber-400 font-bold uppercase mb-1" id="lblOrderTitle">Yêu cầu bát:</div>
+          <div id="targetRecipeBadges" class="flex flex-wrap gap-1 justify-end max-w-[170px] sm:max-w-[240px]">
+            <!-- Dynamically populated tags -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Patience Bar -->
+      <div class="w-full bg-stone-800 rounded-full h-1.5 overflow-hidden border border-stone-700/50">
+        <div id="patienceBar" class="bg-emerald-500 h-full w-full transition-all duration-100"></div>
+      </div>
+
+      <!-- Central Simulation Canvas: The Bowl of Pho -->
+      <div class="relative bg-tiles rounded-3xl border border-amber-900/40 p-4 flex flex-col items-center justify-center overflow-hidden min-h-[260px] sm:min-h-[300px]">
+        
+        <!-- Live Toast Feedbacks -->
+        <div id="comboToast" class="absolute top-3 pointer-events-none z-30 transition-all duration-300 opacity-0 transform -translate-y-2 scale-90">
+          <div id="comboToastBox" class="bg-gradient-to-r from-red-600 to-amber-600 text-white font-black px-4 py-1.5 rounded-full shadow-2xl text-xs border border-amber-300 flex items-center gap-1.5">
+            <span id="comboToastText">Chuẩn Vị Hà Nội! +100</span>
+          </div>
+        </div>
+
+        <!-- 4-Step Technical Order Guide (Quy chuẩn Tràng An) -->
+        <div class="mb-2 bg-stone-900/90 backdrop-blur px-3 py-1 rounded-full border border-amber-700/50 flex items-center gap-1.5 text-[10px] sm:text-xs text-stone-300 font-semibold shadow">
+          <span class="text-amber-400" id="stepGuideLbl">Quy trình:</span>
+          <span id="stepPho" class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 transition-colors">1. Bánh</span>
+          <span>➔</span>
+          <span id="stepMeat" class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 transition-colors">2. Thịt & Hành</span>
+          <span>➔</span>
+          <span id="stepBroth" class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 transition-colors">3. Nước Dùng</span>
+          <span>➔</span>
+          <span id="stepSide" class="px-1.5 py-0.5 rounded bg-stone-800 text-stone-400 transition-colors">4. Quẩy/Dấm</span>
+        </div>
+
+        <!-- The Central Master Pho Bowl -->
+        <div class="relative w-52 h-52 sm:w-64 sm:h-64 flex items-center justify-center">
+          <!-- Steam Canvas overlay -->
+          <canvas id="steamCanvas" class="absolute inset-0 pointer-events-none z-20 w-full h-full"></canvas>
+
+          <!-- Bowl container -->
+          <div id="phoBowlContainer" class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-b from-amber-100 via-stone-200 to-stone-400 border-8 border-stone-800 shadow-2xl flex items-center justify-center overflow-hidden transition-transform duration-200">
+            <!-- Bowl inner rim pattern -->
+            <div class="absolute inset-1 rounded-full border-2 border-dashed border-amber-900/30 pointer-events-none"></div>
+
+            <!-- Base empty soup cavity -->
+            <div class="w-full h-full rounded-full bg-stone-900/30 flex items-center justify-center relative overflow-hidden">
+              
+              <!-- Layer 1: Nước Dùng Trong (Amber broth) -->
+              <div id="layerNuocDung" class="absolute inset-0 bg-gradient-to-br from-amber-500/40 via-amber-600/60 to-yellow-600/40 opacity-0 transition-opacity duration-300">
+                <div class="w-2 h-2 rounded-full bg-yellow-200/60 absolute top-6 left-12 blur-[1px]"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-200/50 absolute bottom-10 right-14 blur-[1px]"></div>
+              </div>
+
+              <!-- Layer 2: Bánh Phở mướt mềm lót đáy -->
+              <div id="layerBanhPho" class="absolute inset-3 rounded-full flex flex-col justify-center items-center gap-1 opacity-0 transition-opacity duration-300 pointer-events-none">
+                <div class="w-28 h-2 bg-stone-100/90 rounded-full rotate-6 shadow-sm"></div>
+                <div class="w-32 h-2.5 bg-stone-50 rounded-full -rotate-12 shadow-sm"></div>
+                <div class="w-36 h-2 bg-stone-100/95 rounded-full rotate-3 shadow-sm"></div>
+                <div class="w-28 h-2.5 bg-stone-50 rounded-full -rotate-6 shadow-sm"></div>
+              </div>
+
+              <!-- Layer 3: Thịt Bò Tái & Bò Chín -->
+              <div id="layerThitTai" class="absolute top-7 left-7 opacity-0 transition-opacity duration-200 pointer-events-none">
+                <div class="px-2.5 py-1 bg-red-700/90 border border-red-500/40 rounded-xl text-[9px] font-black text-white shadow transform -rotate-12">
+                  🥩 Bò Tái
+                </div>
+              </div>
+              <div id="layerThitChin" class="absolute top-7 right-7 opacity-0 transition-opacity duration-200 pointer-events-none">
+                <div class="px-2.5 py-1 bg-amber-900/90 border border-amber-600/40 rounded-xl text-[9px] font-black text-amber-200 shadow transform rotate-12">
+                  🥩 Bò Chín
+                </div>
+              </div>
+
+              <!-- Layer 4: Hành Hoa Chẻ Tơ & Mùi Tàu -->
+              <div id="layerHanhHoa" class="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-200 pointer-events-none">
+                <div class="relative w-28 h-28 flex items-center justify-center">
+                  <div class="absolute w-12 h-1 bg-emerald-400 rounded-full -rotate-45"></div>
+                  <div class="absolute w-14 h-1 bg-emerald-500 rounded-full rotate-30"></div>
+                  <div class="absolute w-10 h-1 bg-emerald-300 rounded-full rotate-80"></div>
+                  <div class="w-7 h-7 rounded-full bg-emerald-600/80 border border-emerald-300 flex items-center justify-center text-[10px]">
+                    🌿
+                  </div>
+                </div>
+              </div>
+
+              <!-- Layer 5: Quẩy giòn & Dấm Tỏi -->
+              <div id="layerQuay" class="absolute bottom-5 left-8 opacity-0 transition-opacity duration-200 pointer-events-none">
+                <div class="px-2 py-0.5 bg-amber-600 border border-amber-300 rounded-md text-[9px] font-black text-amber-950 shadow transform rotate-45">
+                  🥖 Quẩy Giòn
+                </div>
+              </div>
+              <div id="layerDamToi" class="absolute bottom-5 right-8 opacity-0 transition-opacity duration-200 pointer-events-none">
+                <div class="px-2 py-0.5 bg-stone-100/90 border border-red-400 rounded-md text-[9px] font-black text-red-700 shadow transform -rotate-12">
+                  🧄 Dấm Tỏi
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Serving & Reset Control buttons -->
+        <div class="flex items-center gap-3 mt-3 z-30">
+          <button id="btnClearBowl" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 border border-stone-600 text-stone-300 text-xs font-bold rounded-xl transition-all shadow">
+            🧹 Làm Lại Bát
+          </button>
+          <button id="btnServeBowl" class="px-6 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-black rounded-xl shadow-lg border border-emerald-400/50 transform active:scale-95 transition-all flex items-center gap-1.5">
+            <span>Bưng Cho Khách</span>
+            <span>🥢</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-stone-900/90 border border-amber-800/40 rounded-2xl p-2.5 sm:p-3 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-amber-300 flex items-center gap-1">
+            <span>Khay Nguyên Liệu Nghệ Nhân</span>
+            <span class="text-[10px] text-stone-400 font-normal">(Quan sát kỹ trước khi bấm!)</span>
+          </span>
+          <span class="text-[10px] text-amber-400/90 font-semibold italic">Triết lý Tràng An: Nước Trong - Bánh Mướt - Thịt Tươi</span>
+        </div>
+
+        <!-- Khay 9 ô đồng dạng: Cạm bẫy Giá Đỗ đặt sát Hành Chẻ, Tương Đen đặt sát Dấm Tỏi -->
+        <div id="ingredientGrid" class="grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2">
+          <!-- Bánh phở -->
+          <button onclick="addIngredient('banh_pho')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🍚</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight">Bánh Phở</span>
+          </button>
+
+          <!-- Bò tái -->
+          <button onclick="addIngredient('bo_tai')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🥩</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight">Bò Tái</span>
+          </button>
+
+          <!-- Bò chín -->
+          <button onclick="addIngredient('bo_chin')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🍖</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight">Bò Chín</span>
+          </button>
+
+          <!-- Hành hoa chẻ tơ -->
+          <button onclick="addIngredient('hanh_hoa')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🌿</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblHanhHoa">Hành Chẻ Tơ</span>
+          </button>
+
+          <!-- CẠM BẪY 1: GIÁ ĐỖ SỐNG (Đặt liền kề Hành Chẻ Tơ, biểu tượng thảo mộc xanh tương tự) -->
+          <button onclick="triggerTrapItem('gia_do')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🌱</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblGiaDo">Giá Đỗ Sống</span>
+          </button>
+
+          <!-- Nước dùng bách niên -->
+          <button onclick="addIngredient('nuoc_dung')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🫗</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblNuocDung">Nước Dùng</span>
+          </button>
+
+          <!-- Dấm tỏi ớt -->
+          <button onclick="addIngredient('dam_toi')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🧄</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblDamToi">Dấm Tỏi</span>
+          </button>
+
+          <!-- CẠM BẪY 2: TƯƠNG ĐEN NGỌT (Đặt liền kề Dấm Tỏi, cùng kiểu lọ gia vị) -->
+          <button onclick="triggerTrapItem('tuong_den')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🥫</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblTuongDen">Tương Đen Ngọt</span>
+          </button>
+
+          <!-- Quẩy giòn -->
+          <button onclick="addIngredient('quay')" class="p-2 bg-stone-800 hover:bg-stone-700 active:scale-95 border border-amber-600/30 rounded-xl flex flex-col items-center gap-1 transition-all">
+            <span class="text-xl">🥖</span>
+            <span class="text-[10px] font-bold text-amber-100 text-center leading-tight" id="lblQuay">Quẩy Giòn</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewResult" class="hidden bg-stone-900/90 border border-amber-800/40 rounded-3xl p-5 sm:p-7 text-center backdrop-blur shadow-2xl flex flex-col items-center max-w-lg mx-auto">
+      <div class="text-4xl sm:text-5xl mb-2">🏆</div>
+      <h3 class="font-serif-title text-2xl sm:text-3xl font-extrabold text-amber-100 mb-1" id="resTitle">
+        Kết Thúc Ca Bán Phở
+      </h3>
+      <p class="text-xs text-stone-300 mb-4" id="resSub">Thực khách phố cổ ghi nhận tay nghề nấu phở của bạn!</p>
+
+      <!-- Score showcase -->
+      <div class="w-full bg-stone-800/80 border border-amber-700/40 rounded-2xl p-4 mb-4 flex items-center justify-around shadow-inner">
+        <div>
+          <div class="text-[10px] uppercase font-bold text-stone-400">Điểm Uy Tín</div>
+          <div id="finalScore" class="text-2xl sm:text-3xl font-black text-amber-300">0</div>
+        </div>
+        <div class="w-px h-10 bg-stone-700"></div>
+        <div>
+          <div class="text-[10px] uppercase font-bold text-stone-400">Danh Hiệu</div>
+          <div id="finalTitle" class="text-sm sm:text-base font-bold text-amber-100 font-serif-title">Nghệ Nhân Tập Sự</div>
+        </div>
+      </div>
+
+      <!-- Digital Artisan Certificate Canvas Preview -->
+      <div class="w-full bg-amber-50 rounded-2xl p-3 text-stone-900 mb-4 shadow border-2 border-amber-600/50 flex flex-col items-center">
+        <div class="text-[11px] font-bold text-amber-900 uppercase tracking-widest mb-1">Chứng Nhận Nghệ Nhân Phở Tràng An</div>
+        <div class="text-[10px] text-stone-600 italic mb-2">Mã định danh số: HN-PHO-2026-X</div>
+        <canvas id="certQrCanvas" width="100" height="100" class="border border-stone-300 rounded-lg shadow-sm"></canvas>
+        <div class="text-[9px] text-stone-500 mt-1">Quét nhận ưu đãi tại các quán phở truyền thống phố cổ</div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="flex gap-3 w-full">
+        <button id="btnPlayAgain" class="flex-1 py-3 bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-bold rounded-xl shadow-lg transition-all text-xs sm:text-sm">
+          Tiếp Tục Mở Quán 🍜
+        </button>
+        <button id="btnResultPassport" class="py-3 px-4 bg-stone-800 hover:bg-stone-700 border border-amber-700/50 text-amber-200 font-bold rounded-xl transition-all text-xs sm:text-sm">
+          Hộ Chiếu Di Sản 📜
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: Hầm Nước Dùng Sá Sùng Gia Truyền -->
+  <div id="modalSimmer" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-stone-900 border border-amber-700/60 rounded-3xl max-w-md w-full p-5 shadow-2xl relative">
+      <button onclick="closeModal('modalSimmer')" class="absolute top-4 right-4 text-stone-400 hover:text-white text-lg">✕</button>
+      
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-2xl">🔥</span>
+        <h3 class="font-serif-title text-lg font-bold text-amber-100">Buồng Hầm Nước Dùng Bách Niên</h3>
+      </div>
+      <p class="text-xs text-stone-300 mb-4 leading-relaxed">
+        Linh hồn tạo nên vị ngọt sâu tự nhiên của Phở Hà Nội: ninh xương ống bò 24 giờ hớt bọt liên tục, kết hợp với các thảo mộc quý của đất kinh kỳ.
+      </p>
+
+      <!-- Simmer items toggle -->
+      <div class="space-y-2 mb-4">
+        <div class="p-2.5 bg-stone-800 rounded-xl border border-amber-700/30 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🪱</span>
+            <div>
+              <div class="text-xs font-bold text-amber-200">Sá Sùng Quan Lạn (Nướng than)</div>
+              <div class="text-[10px] text-stone-400">Tạo vị ngọt thanh tao sâu lắng thay thế bột ngọt</div>
+            </div>
+          </div>
+          <span class="text-emerald-400 text-xs font-bold">✓ Chuẩn vị</span>
+        </div>
+
+        <div class="p-2.5 bg-stone-800 rounded-xl border border-amber-700/30 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🪵</span>
+            <div>
+              <div class="text-xs font-bold text-amber-200">Gừng Nướng Xém Cạnh & Hoa Hồi</div>
+              <div class="text-[10px] text-stone-400">Đập dập cạo vỏ, dậy mùi thơm ấm nồng đặc trưng</div>
+            </div>
+          </div>
+          <span class="text-emerald-400 text-xs font-bold">✓ Chuẩn vị</span>
+        </div>
+
+        <div class="p-2.5 bg-stone-800 rounded-xl border border-amber-700/30 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🧅</span>
+            <div>
+              <div class="text-xs font-bold text-amber-200">Hành Khô Nướng & Quế Chi Thảo Quả</div>
+              <div class="text-[10px] text-stone-400">Giữ nồi nước dùng luôn trong vắt màu hổ phách</div>
+            </div>
+          </div>
+          <span class="text-emerald-400 text-xs font-bold">✓ Chuẩn vị</span>
+        </div>
+      </div>
+
+      <button onclick="closeModal('modalSimmer')" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs shadow">
+        Nước Dùng Đã Sẵn Sàng (+25% Điểm Thưởng)
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Hộ Chiếu Phở Phố Cổ (Heritage Passport) -->
+  <div id="modalPassport" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-stone-900 border border-amber-700/60 rounded-3xl max-w-md w-full p-5 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <button onclick="closeModal('modalPassport')" class="absolute top-4 right-4 text-stone-400 hover:text-white text-lg">✕</button>
+      
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-2xl">📜</span>
+        <h3 class="font-serif-title text-lg font-bold text-amber-100">Hộ Chiếu Phở Phố Cổ 36 Phố Phường</h3>
+      </div>
+      <p class="text-xs text-stone-300 mb-4 leading-relaxed">
+        Khám phá các trường phái phở biểu tượng gắn liền với đời sống thị dân Hà Nội qua nhiều thế hệ:
+      </p>
+
+      <div class="space-y-3 mb-4 text-xs">
+        <div class="p-3 bg-stone-800/90 rounded-2xl border border-amber-700/30">
+          <div class="font-bold text-amber-300 mb-0.5">1. Phở Bát Đàn (Phố Cổ)</div>
+          <p class="text-stone-300 text-[11px] leading-relaxed">Nét văn hóa xếp hàng tự bưng bê thời bao cấp. Nước dùng trong veo, bò tái dẻo mềm dính nhẹ vào thớt gỗ bách thơm lừng.</p>
+        </div>
+        <div class="p-3 bg-stone-800/90 rounded-2xl border border-amber-700/30">
+          <div class="font-bold text-amber-300 mb-0.5">2. Phở Gánh Hàng Chiếu</div>
+          <p class="text-stone-300 text-[11px] leading-relaxed">Gánh phở đêm từ 3h sáng ấm áp, nổi danh với bát phở bò sốt vang đậm đà gợi nhớ Hà Nội thời sương lạnh.</p>
+        </div>
+        <div class="p-3 bg-stone-800/90 rounded-2xl border border-amber-700/30">
+          <div class="font-bold text-amber-300 mb-0.5">3. Phở Thìn Lò Đúc</div>
+          <p class="text-stone-300 text-[11px] leading-relaxed">Trường phái bò tái lăn xào chảo gang rực lửa cùng gừng tỏi cháy cạnh, phủ ngập tràn cọng hành hoa xanh mướt.</p>
+        </div>
+        <div class="p-3 bg-stone-800/90 rounded-2xl border border-amber-700/30">
+          <div class="font-bold text-amber-300 mb-0.5">4. Phở Lâm Hàng Vải</div>
+          <p class="text-stone-300 text-[11px] leading-relaxed">Đỉnh cao phở gà phố cổ: da gà vàng ươm giòn sần sật, lá chanh thái chỉ mảnh như tơ, nước dùng ngọt thanh tao.</p>
+        </div>
+      </div>
+
+      <button onclick="closeModal('modalPassport')" class="w-full py-2 bg-stone-800 hover:bg-stone-700 text-amber-200 font-bold rounded-xl text-xs border border-amber-700/40">
+        Đóng Hộ Chiếu
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: Quy Chuẩn Tràng An (How to play) -->
+  <div id="modalHowTo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-stone-900 border border-amber-700/60 rounded-3xl max-w-md w-full p-5 shadow-2xl relative">
+      <button onclick="closeModal('modalHowTo')" class="absolute top-4 right-4 text-stone-400 hover:text-white text-lg">✕</button>
+      
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-2xl">📖</span>
+        <h3 class="font-serif-title text-lg font-bold text-amber-100">Quy Chuẩn Nghệ Nhân Phở Tràng An</h3>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-stone-300 leading-relaxed mb-4">
+        <div class="flex gap-2">
+          <span class="text-amber-400 font-bold">1.</span>
+          <span><strong>Thứ tự bắt buộc:</strong> Bánh phở phải vào trước tiên lót lòng bát ➔ Xếp thịt & hành ➔ Chan nước dùng sôi ➔ Ăn kèm quẩy & dấm tỏi.</span>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-red-400 font-bold">2.</span>
+          <span><strong>Tuyệt đối không lai tạp:</strong> Nếu bấm nhầm <em>Giá đỗ</em> hoặc <em>Tương đen</em>, thực khách sẽ nổi giận và trừ thẳng tay 30 điểm Uy Tín!</span>
+        </div>
+        <div class="flex gap-2">
+          <span class="text-emerald-400 font-bold">3.</span>
+          <span><strong>Giữ lửa Combo:</strong> Nấu chuẩn liên tục để nhân chuỗi combo x2, x3 và hoàn thành trước khi thanh kiên nhẫn cạn kiệt.</span>
+        </div>
+      </div>
+
+      <button onclick="closeModal('modalHowTo')" class="w-full py-2 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl text-xs shadow">
+        Đã Hiểu Quy Chuẩn
+      </button>
+    </div>
+  </div>
+
+  <footer class="text-center py-2 px-4 text-[10px] text-stone-500 border-t border-stone-900 bg-stone-950/80">
+    <span>Nghệ Nhân Phở Phố Cổ • Gìn giữ tinh hoa văn hóa ẩm thực Thăng Long - Hà Nội</span>
+  </footer>
+
+  <script>
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            this.ctx = new AudioContextClass();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playPlop() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.12);
+        } catch (e) {}
+      },
+
+      playBrothPour() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(380, this.ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.28);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.28);
+        } catch (e) {}
+      },
+
+      playSuccessBell() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + idx * 0.08);
+            gain.gain.setValueAtTime(0.25, this.ctx.currentTime + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + idx * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + idx * 0.08);
+            osc.stop(this.ctx.currentTime + idx * 0.08 + 0.35);
+          });
+        } catch (e) {}
+      },
+
+      playErrorBuzz() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, this.ctx.currentTime);
+          osc.frequency.setValueAtTime(90, this.ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.3);
+        } catch (e) {}
+      }
+    };
+
+    const INGREDIENT_NAMES_VI = {
+      'banh_pho': 'Bánh Phở',
+      'bo_tai': 'Bò Tái',
+      'bo_chin': 'Bò Chín',
+      'hanh_hoa': 'Hành Chẻ Tơ',
+      'nuoc_dung': 'Nước Dùng',
+      'quay': 'Quẩy Giòn',
+      'dam_toi': 'Dấm Tỏi'
+    };
+
+    const INGREDIENT_NAMES_EN = {
+      'banh_pho': 'Rice Noodles',
+      'bo_tai': 'Rare Beef',
+      'bo_chin': 'Brisket Beef',
+      'hanh_hoa': 'Shredded Scallion',
+      'nuoc_dung': 'Master Broth',
+      'quay': 'Crispy Crullers',
+      'dam_toi': 'Garlic Vinegar'
+    };
+
+    const CUSTOMERS_DATA = [
+      {
+        id: 'cu_giao',
+        avatar: '👴',
+        name_vi: 'Cụ Giáo Hàng Bạc',
+        name_en: 'Elder Scholar of Hang Bac',
+        vibe_vi: 'Sành ăn',
+        vibe_en: 'Connoisseur',
+        quote_vi: 'Cho tôi bát tái chín, nhiều hành hoa chẻ tơ, nước trong vắt!',
+        quote_en: 'A bowl of rare & brisket, extra scallions, clear broth!',
+        target: ['banh_pho', 'bo_tai', 'bo_chin', 'hanh_hoa', 'nuoc_dung'],
+        patienceTime: 18
+      },
+      {
+        id: 'nu_sinh',
+        avatar: '👩',
+        name_vi: 'Cô Nữ Sinh Tràng An',
+        name_en: 'Hanoi Young Lady',
+        vibe_vi: 'Thanh lịch',
+        vibe_en: 'Elegant',
+        quote_vi: 'Bác ơi, cho cháu một bát phở tái mềm kèm quẩy giòn nhé!',
+        quote_en: 'May I have rare beef pho with crispy crullers, please!',
+        target: ['banh_pho', 'bo_tai', 'hanh_hoa', 'nuoc_dung', 'quay'],
+        patienceTime: 16
+      },
+      {
+        id: 'hoa_si',
+        avatar: '🎨',
+        name_vi: 'Bác Họa Sĩ Phố Cổ',
+        name_en: 'Old Quarter Painter',
+        vibe_vi: 'Nghệ thuật',
+        vibe_en: 'Artistic',
+        quote_vi: 'Bát nạm gầu chín mềm, thêm chút dấm tỏi ớt ấm người ngày mưa!',
+        quote_en: 'Well-done beef with garlic chili vinegar to warm up the rain!',
+        target: ['banh_pho', 'bo_chin', 'hanh_hoa', 'nuoc_dung', 'dam_toi'],
+        patienceTime: 17
+      },
+      {
+        id: 'du_khach',
+        avatar: '🎒',
+        name_vi: 'Du Khách Quốc Tế',
+        name_en: 'International Backpacker',
+        vibe_vi: 'Khám phá',
+        vibe_en: 'Explorer',
+        quote_vi: 'Tôi muốn thưởng thức phở truyền thống đầy đủ quẩy và dấm tỏi!',
+        quote_en: 'I want the full traditional pho with crullers and garlic vinegar!',
+        target: ['banh_pho', 'bo_tai', 'hanh_hoa', 'nuoc_dung', 'quay', 'dam_toi'],
+        patienceTime: 20
+      }
+    ];
+
+    let currentLanguage = 'vi';
+    const GameState = {
+      isGameActive: false,
+      score: 0,
+      timeLeft: 60,
+      comboStreak: 0,
+      timerId: null,
+      patienceTimerId: null,
+      patienceLeft: 100,
+      currentCustomer: null,
+      currentBowl: [],
+      brothBonusMultiplier: 1.25
+    };
+
+    const steamCanvas = document.getElementById('steamCanvas');
+    let steamCtx = steamCanvas.getContext('2d');
+    let steamParticles = [];
+
+    function initSteamCanvas() {
+      steamCanvas.width = steamCanvas.offsetWidth || 240;
+      steamCanvas.height = steamCanvas.offsetHeight || 240;
+      steamParticles = [];
+      for (let i = 0; i < 18; i++) {
+        steamParticles.push({
+          x: steamCanvas.width / 2 + (Math.random() - 0.5) * 80,
+          y: steamCanvas.height / 2 + 30 + Math.random() * 30,
+          radius: 12 + Math.random() * 16,
+          alpha: 0.1 + Math.random() * 0.25,
+          speedY: 0.6 + Math.random() * 0.8,
+          speedX: (Math.random() - 0.5) * 0.4
+        });
+      }
+    }
+
+    function renderSteam() {
+      if (!steamCtx) return;
+      steamCtx.clearRect(0, 0, steamCanvas.width, steamCanvas.height);
+
+      if (GameState.currentBowl.includes('nuoc_dung')) {
+        steamParticles.forEach(p => {
+          steamCtx.beginPath();
+          steamCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          steamCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          steamCtx.fill();
+
+          p.y -= p.speedY;
+          p.x += p.speedX;
+          p.radius += 0.15;
+          p.alpha -= 0.003;
+
+          if (p.y < 20 || p.alpha <= 0) {
+            p.y = steamCanvas.height / 2 + 30 + Math.random() * 10;
+            p.x = steamCanvas.width / 2 + (Math.random() - 0.5) * 80;
+            p.radius = 12 + Math.random() * 14;
+            p.alpha = 0.15 + Math.random() * 0.25;
+          }
+        });
+      }
+
+      requestAnimationFrame(renderSteam);
+    }
+
+    function spawnCustomer() {
+      const randIdx = Math.floor(Math.random() * CUSTOMERS_DATA.length);
+      const cust = CUSTOMERS_DATA[randIdx];
+      GameState.currentCustomer = JSON.parse(JSON.stringify(cust));
+      GameState.patienceLeft = 100;
+
+      document.getElementById('customerAvatar').textContent = cust.avatar;
+      document.getElementById('customerName').textContent = currentLanguage === 'vi' ? cust.name_vi : cust.name_en;
+      document.getElementById('customerVibe').textContent = currentLanguage === 'vi' ? cust.vibe_vi : cust.vibe_en;
+      document.getElementById('customerQuote').textContent = `"${currentLanguage === 'vi' ? cust.quote_vi : cust.quote_en}"`;
+
+      const targetContainer = document.getElementById('targetRecipeBadges');
+      const namesDict = currentLanguage === 'vi' ? INGREDIENT_NAMES_VI : INGREDIENT_NAMES_EN;
+
+      targetContainer.innerHTML = cust.target.map(ingKey => `
+        <span class="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded text-[10px] font-semibold border border-amber-600/40">
+          ${namesDict[ingKey]}
+        </span>
+      `).join('');
+
+      if (GameState.patienceTimerId) clearInterval(GameState.patienceTimerId);
+
+      const speedFactor = 1.0 + Math.min(0.65, (GameState.score / 700) + (GameState.comboStreak * 0.07));
+      const adjustedTime = cust.patienceTime / speedFactor;
+      const stepInterval = 100;
+      const decrement = 100 / ((adjustedTime * 1000) / stepInterval);
+
+      GameState.patienceTimerId = setInterval(() => {
+        if (!GameState.isGameActive) {
+          clearInterval(GameState.patienceTimerId);
+          return;
+        }
+
+        GameState.patienceLeft -= decrement;
+        const pBar = document.getElementById('patienceBar');
+        if (pBar) {
+          pBar.style.width = Math.max(0, GameState.patienceLeft) + '%';
+          if (GameState.patienceLeft > 50) {
+            pBar.className = 'bg-emerald-500 h-full transition-all duration-100';
+          } else if (GameState.patienceLeft > 25) {
+            pBar.className = 'bg-amber-500 h-full transition-all duration-100';
+          } else {
+            pBar.className = 'bg-red-500 h-full transition-all duration-100 animate-pulse';
+          }
+        }
+
+        if (GameState.patienceLeft <= 0) {
+          clearInterval(GameState.patienceTimerId);
+          handleCustomerLeft();
+        }
+      }, stepInterval);
+    }
+
+    function handleCustomerLeft() {
+      SoundEngine.playErrorBuzz();
+      GameState.comboStreak = 0;
+      updateComboDisplay();
+      showToast(currentLanguage === 'vi' ? "Khách đợi lâu nên bỏ về! -20 Uy Tín" : "Customer left! -20 Reputation", false);
+      GameState.score = Math.max(0, GameState.score - 20);
+      document.getElementById('scoreBadge').textContent = GameState.score;
+      clearBowl();
+      setTimeout(spawnCustomer, 700);
+    }
+
+    function updateBowlVisuals() {
+      const bowl = GameState.currentBowl;
+      document.getElementById('layerBanhPho').style.opacity = bowl.includes('banh_pho') ? '1' : '0';
+      document.getElementById('layerThitTai').style.opacity = bowl.includes('bo_tai') ? '1' : '0';
+      document.getElementById('layerThitChin').style.opacity = bowl.includes('bo_chin') ? '1' : '0';
+      document.getElementById('layerHanhHoa').style.opacity = bowl.includes('hanh_hoa') ? '1' : '0';
+      document.getElementById('layerNuocDung').style.opacity = bowl.includes('nuoc_dung') ? '1' : '0';
+      document.getElementById('layerQuay').style.opacity = bowl.includes('quay') ? '1' : '0';
+      document.getElementById('layerDamToi').style.opacity = bowl.includes('dam_toi') ? '1' : '0';
+    }
+
+    function updateStepGuide() {
+      const bowl = GameState.currentBowl;
+      const sPho = document.getElementById('stepPho');
+      const sMeat = document.getElementById('stepMeat');
+      const sBroth = document.getElementById('stepBroth');
+      const sSide = document.getElementById('stepSide');
+
+      const hasPho = bowl.includes('banh_pho');
+      const hasMeatOrHerb = bowl.includes('bo_tai') || bowl.includes('bo_chin') || bowl.includes('hanh_hoa');
+      const hasBroth = bowl.includes('nuoc_dung');
+      const hasSide = bowl.includes('quay') || bowl.includes('dam_toi');
+
+      sPho.className = hasPho ? 'px-1.5 py-0.5 rounded bg-emerald-800 text-emerald-200 font-bold' : 'px-1.5 py-0.5 rounded bg-stone-800 text-stone-400';
+      sMeat.className = hasMeatOrHerb ? 'px-1.5 py-0.5 rounded bg-emerald-800 text-emerald-200 font-bold' : 'px-1.5 py-0.5 rounded bg-stone-800 text-stone-400';
+      sBroth.className = hasBroth ? 'px-1.5 py-0.5 rounded bg-emerald-800 text-emerald-200 font-bold' : 'px-1.5 py-0.5 rounded bg-stone-800 text-stone-400';
+      sSide.className = hasSide ? 'px-1.5 py-0.5 rounded bg-amber-800 text-amber-200 font-bold' : 'px-1.5 py-0.5 rounded bg-stone-800 text-stone-400';
+    }
+
+    function updateComboDisplay() {
+      const badge = document.getElementById('comboBadge');
+      if (GameState.comboStreak <= 1) {
+        badge.textContent = 'x1';
+        badge.className = 'text-xs sm:text-sm font-black text-amber-300';
+      } else if (GameState.comboStreak < 4) {
+        badge.textContent = `x${GameState.comboStreak}`;
+        badge.className = 'text-xs sm:text-sm font-black text-yellow-300 animate-pulse';
+      } else {
+        badge.textContent = `🔥 x${GameState.comboStreak}!`;
+        badge.className = 'text-xs sm:text-sm font-black text-orange-400 animate-bounce';
+      }
+    }
+
+    function showToast(text, isSuccess = true) {
+      const toast = document.getElementById('comboToast');
+      const box = document.getElementById('comboToastBox');
+      const textEl = document.getElementById('comboToastText');
+      textEl.textContent = text;
+
+      if (isSuccess) {
+        box.className = 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-black px-4 py-1.5 rounded-full shadow-2xl text-xs border border-emerald-300 flex items-center gap-1.5';
+      } else {
+        box.className = 'bg-gradient-to-r from-red-600 to-rose-700 text-white font-black px-4 py-1.5 rounded-full shadow-2xl text-xs border border-red-300 flex items-center gap-1.5';
+      }
+
+      toast.classList.remove('opacity-0', '-translate-y-2', 'scale-90');
+      toast.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+        toast.classList.add('opacity-0', '-translate-y-2', 'scale-90');
+      }, 1400);
+    }
+
+    function addIngredient(ingKey) {
+      if (!GameState.isGameActive) return;
+
+      const namesDict = currentLanguage === 'vi' ? INGREDIENT_NAMES_VI : INGREDIENT_NAMES_EN;
+
+      if (GameState.currentBowl.includes(ingKey)) {
+        showToast(currentLanguage === 'vi' ? `Đã có ${namesDict[ingKey]} trong bát rồi!` : `Already added!`, false);
+        return;
+      }
+
+      // THỨ TỰ BẮT BUỘC NGHỆ NHÂN:
+      // 1. Phải có Bánh phở trước tiên lót lòng bát
+      if (ingKey !== 'banh_pho' && !GameState.currentBowl.includes('banh_pho')) {
+        SoundEngine.playErrorBuzz();
+        showToast(currentLanguage === 'vi' ? "Sai quy trình! Phải chần BÁNH PHỞ lót đáy bát trước!" : "Rice noodles must be placed first!", false);
+        GameState.score = Math.max(0, GameState.score - 5);
+        document.getElementById('scoreBadge').textContent = GameState.score;
+        return;
+      }
+
+      // 2. Không chan nước dùng trước khi xếp thịt hoặc hành
+      if (ingKey === 'nuoc_dung') {
+        const hasMeatOrHerb = GameState.currentBowl.includes('bo_tai') || GameState.currentBowl.includes('bo_chin') || GameState.currentBowl.includes('hanh_hoa');
+        if (!hasMeatOrHerb) {
+          SoundEngine.playErrorBuzz();
+          showToast(currentLanguage === 'vi' ? "Sai quy trình! Phải xếp thịt & hành trước khi chan nước sôi!" : "Place meat & scallions before scalding broth!", false);
+          GameState.score = Math.max(0, GameState.score - 5);
+          document.getElementById('scoreBadge').textContent = GameState.score;
+          return;
+        }
+      }
+
+      // 3. Quẩy và dấm tỏi chỉ cho vào khi đã có nước dùng
+      if ((ingKey === 'quay' || ingKey === 'dam_toi') && !GameState.currentBowl.includes('nuoc_dung')) {
+        SoundEngine.playErrorBuzz();
+        showToast(currentLanguage === 'vi' ? "Chưa chan nước dùng, không thể cho Quẩy giòn hay Dấm tỏi!" : "Pour broth before crullers or vinegar!", false);
+        return;
+      }
+
+      GameState.currentBowl.push(ingKey);
+
+      if (ingKey === 'nuoc_dung') {
+        SoundEngine.playBrothPour();
+      } else {
+        SoundEngine.playPlop();
+      }
+
+      const bowlEl = document.getElementById('phoBowlContainer');
+      bowlEl.classList.add('scale-105');
+      setTimeout(() => bowlEl.classList.remove('scale-105'), 140);
+
+      updateBowlVisuals();
+      updateStepGuide();
+    }
+
+    function triggerTrapItem(trapKey) {
+      if (!GameState.isGameActive) return;
+
+      SoundEngine.playErrorBuzz();
+      GameState.comboStreak = 0;
+      updateComboDisplay();
+
+      const bowlEl = document.getElementById('phoBowlContainer');
+      bowlEl.classList.add('animate-shake', 'ring-4', 'ring-red-600');
+      setTimeout(() => bowlEl.classList.remove('animate-shake', 'ring-4', 'ring-red-600'), 500);
+
+      GameState.score = Math.max(0, GameState.score - 30);
+      document.getElementById('scoreBadge').textContent = GameState.score;
+
+      if (trapKey === 'gia_do') {
+        showToast(
+          currentLanguage === 'vi' 
+            ? "❌ BẤM NHẦM GIÁ ĐỖ! Phở Tràng An chuộng vị thanh tao, ai lại cho giá sống! (-30 Uy Tín)" 
+            : "❌ BEAN SPROUTS MISTAKE! Hanoi pho never uses raw sprouts! (-30)", 
+          false
+        );
+      } else {
+        showToast(
+          currentLanguage === 'vi' 
+            ? "❌ BẤM NHẦM TƯƠNG ĐEN! Tương đen ngọt gắt làm hỏng nồi nước dùng bách niên! (-30 Uy Tín)" 
+            : "❌ SWEET HOISIN MISTAKE! Sweet sauce ruins the sacred broth! (-30)", 
+          false
+        );
+      }
+    }
+
+    function clearBowl() {
+      GameState.currentBowl = [];
+      updateBowlVisuals();
+      updateStepGuide();
+    }
+
+    function serveBowl() {
+      if (!GameState.isGameActive || !GameState.currentCustomer) return;
+
+      if (GameState.currentBowl.length === 0) {
+        showToast(currentLanguage === 'vi' ? "Bát phở đang trống không!" : "Bowl is empty!", false);
+        return;
+      }
+
+      const target = GameState.currentCustomer.target;
+      const current = GameState.currentBowl;
+
+      if (!current.includes('banh_pho') || !current.includes('nuoc_dung')) {
+        SoundEngine.playErrorBuzz();
+        GameState.comboStreak = 0;
+        updateComboDisplay();
+        showToast(currentLanguage === 'vi' ? "Thiếu bánh phở hoặc nước dùng chuẩn vị!" : "Must include rice noodles and broth!", false);
+        GameState.score = Math.max(0, GameState.score - 10);
+        document.getElementById('scoreBadge').textContent = GameState.score;
+        return;
+      }
+
+      const matched = current.filter(item => target.includes(item));
+      const extra = current.filter(item => !target.includes(item));
+      const missing = target.filter(item => !current.includes(item));
+
+      const isPerfect = (extra.length === 0 && missing.length === 0);
+
+      if (isPerfect) {
+        clearInterval(GameState.patienceTimerId);
+        SoundEngine.playSuccessBell();
+
+        GameState.comboStreak++;
+        updateComboDisplay();
+
+        const comboMultiplier = 1.0 + (GameState.comboStreak - 1) * 0.15;
+        const speedBonus = Math.floor(GameState.patienceLeft * 0.5);
+        const earned = Math.round((100 + speedBonus) * GameState.brothBonusMultiplier * comboMultiplier);
+
+        GameState.score += earned;
+        document.getElementById('scoreBadge').textContent = GameState.score;
+
+        showToast(currentLanguage === 'vi' ? `Chuẩn Vị Tràng An! Combo x${GameState.comboStreak} (+${earned})` : `Authentic Master! Combo x${GameState.comboStreak} (+${earned})`, true);
+        clearBowl();
+        setTimeout(spawnCustomer, 500);
+
+      } else if (matched.length >= 3 && extra.length <= 1) {
+        clearInterval(GameState.patienceTimerId);
+        SoundEngine.playPlop();
+        GameState.comboStreak = 1;
+        updateComboDisplay();
+
+        const earned = Math.round(50 * GameState.brothBonusMultiplier);
+        GameState.score += earned;
+        document.getElementById('scoreBadge').textContent = GameState.score;
+
+        showToast(currentLanguage === 'vi' ? `Khá ngon nhưng chưa đúng ý khách! +${earned}` : `Good, but not exact order! +${earned}`, true);
+        clearBowl();
+        setTimeout(spawnCustomer, 600);
+
+      } else {
+        SoundEngine.playErrorBuzz();
+        GameState.comboStreak = 0;
+        updateComboDisplay();
+        showToast(currentLanguage === 'vi' ? "Sai công thức! Thực khách phàn nàn (-15)" : "Wrong recipe! Customer complained (-15)", false);
+        GameState.score = Math.max(0, GameState.score - 15);
+        document.getElementById('scoreBadge').textContent = GameState.score;
+      }
+    }
+
+    function drawArtisanCertificate() {
+      const canvas = document.getElementById('certQrCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#78350f";
+      const size = 6;
+      for (let r = 2; r < 14; r++) {
+        for (let c = 2; c < 14; c++) {
+          if ((r < 6 && c < 6) || (r < 6 && c > 9) || (r > 9 && c < 6)) {
+            ctx.fillRect(c * size + 4, r * size + 4, size - 1, size - 1);
+          } else if (Math.random() > 0.45) {
+            ctx.fillRect(c * size + 4, r * size + 4, size - 1, size - 1);
+          }
+        }
+      }
+
+      ctx.fillStyle = "#b91c1c";
+      ctx.fillRect(40, 40, 20, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 10px sans-serif";
+      ctx.fillText("PHỞ", 42, 54);
+    }
+
+    function startGame() {
+      SoundEngine.init();
+      GameState.score = 0;
+      GameState.timeLeft = 60;
+      GameState.comboStreak = 0;
+      GameState.isGameActive = true;
+      GameState.currentBowl = [];
+
+      document.getElementById('scoreBadge').textContent = '0';
+      document.getElementById('timerBadge').textContent = '60s';
+      updateComboDisplay();
+
+      document.getElementById('viewStart').classList.add('hidden');
+      document.getElementById('viewResult').classList.add('hidden');
+      document.getElementById('viewGame').classList.remove('hidden');
+
+      initSteamCanvas();
+      clearBowl();
+      spawnCustomer();
+
+      if (GameState.timerId) clearInterval(GameState.timerId);
+      GameState.timerId = setInterval(() => {
+        GameState.timeLeft--;
+        document.getElementById('timerBadge').textContent = `${GameState.timeLeft}s`;
+
+        if (GameState.timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      GameState.isGameActive = false;
+      clearInterval(GameState.timerId);
+      clearInterval(GameState.patienceTimerId);
+
+      document.getElementById('viewGame').classList.add('hidden');
+      document.getElementById('viewResult').classList.remove('hidden');
+
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalTitleEl = document.getElementById('finalTitle');
+
+      finalScoreEl.textContent = GameState.score;
+
+      if (GameState.score >= 550) {
+        finalTitleEl.textContent = currentLanguage === 'vi' ? "Đệ Nhất Danh Bếp Tràng An 🌟" : "Grandmaster of Hanoi Pho 🌟";
+      } else if (GameState.score >= 350) {
+        finalTitleEl.textContent = currentLanguage === 'vi' ? "Nghệ Nhân Phố Cổ Lão Luyện" : "Master Artisan";
+      } else {
+        finalTitleEl.textContent = currentLanguage === 'vi' ? "Đầu Bếp Tập Sự Phố Cổ" : "Apprentice Cook";
+      }
+
+      drawArtisanCertificate();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openModal(id) {
+      SoundEngine.init();
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function toggleLanguage() {
+      currentLanguage = (currentLanguage === 'vi') ? 'en' : 'vi';
+      document.getElementById('langToggleBtn').textContent = currentLanguage.toUpperCase();
+
+      if (currentLanguage === 'en') {
+        document.getElementById('lblReputation').textContent = 'Prestige:';
+        document.getElementById('lblTime').textContent = 'Time:';
+        document.getElementById('heroTitle').textContent = 'Old Quarter Pho Stall';
+        document.getElementById('heroDesc').textContent = 'Become a Master of Hanoi Pho: Blanch soft rice noodles, slice fresh beef, sprinkle scallions, and ladle 24h simmered heritage broth!';
+        document.getElementById('btnSimmerText').textContent = 'Master Broth Simmering';
+        document.getElementById('lblOrderTitle').textContent = 'Order request:';
+        document.getElementById('btnClearBowl').textContent = '🧹 Clear Bowl';
+        document.getElementById('btnServeBowl').innerHTML = '<span>Serve Customer</span><span>🥢</span>';
+        document.getElementById('stepGuideLbl').textContent = 'Sequence:';
+        document.getElementById('stepPho').textContent = '1. Noodles';
+        document.getElementById('stepMeat').textContent = '2. Beef & Scallion';
+        document.getElementById('stepBroth').textContent = '3. Broth';
+        document.getElementById('stepSide').textContent = '4. Sides';
+        if (document.getElementById('lblGiaDo')) document.getElementById('lblGiaDo').textContent = 'Bean Sprouts';
+        if (document.getElementById('lblTuongDen')) document.getElementById('lblTuongDen').textContent = 'Hoisin Sauce';
+      } else {
+        document.getElementById('lblReputation').textContent = 'Uy Tín:';
+        document.getElementById('lblTime').textContent = 'Giờ:';
+        document.getElementById('heroTitle').textContent = 'Gánh Phở Phố Cổ';
+        document.getElementById('heroDesc').textContent = 'Hóa thân thành Nghệ nhân Phở Tràng An: chần bánh dẻo mướt, xếp thịt bò tươi, rắc hành hoa chẻ tơ và chan nước dùng hầm sá sùng gia truyền bách niên!';
+        document.getElementById('btnSimmerText').textContent = 'Hầm Sá Sùng Gia Truyền';
+        document.getElementById('lblOrderTitle').textContent = 'Yêu cầu bát:';
+        document.getElementById('btnClearBowl').textContent = '🧹 Làm Lại Bát';
+        document.getElementById('btnServeBowl').innerHTML = '<span>Bưng Cho Khách</span><span>🥢</span>';
+        document.getElementById('stepGuideLbl').textContent = 'Quy trình:';
+        document.getElementById('stepPho').textContent = '1. Bánh';
+        document.getElementById('stepMeat').textContent = '2. Thịt & Hành';
+        document.getElementById('stepBroth').textContent = '3. Nước Dùng';
+        document.getElementById('stepSide').textContent = '4. Quẩy/Dấm';
+        if (document.getElementById('lblGiaDo')) document.getElementById('lblGiaDo').textContent = 'Giá Đỗ Sống';
+        if (document.getElementById('lblTuongDen')) document.getElementById('lblTuongDen').textContent = 'Tương Đen Ngọt';
+      }
+
+      if (GameState.isGameActive && GameState.currentCustomer) {
+        document.getElementById('customerName').textContent = currentLanguage === 'vi' ? GameState.currentCustomer.name_vi : GameState.currentCustomer.name_en;
+        document.getElementById('customerVibe').textContent = currentLanguage === 'vi' ? GameState.currentCustomer.vibe_vi : GameState.currentCustomer.vibe_en;
+        document.getElementById('customerQuote').textContent = `"${currentLanguage === 'vi' ? GameState.currentCustomer.quote_vi : GameState.currentCustomer.quote_en}"`;
+        
+        const targetContainer = document.getElementById('targetRecipeBadges');
+        const namesDict = currentLanguage === 'vi' ? INGREDIENT_NAMES_VI : INGREDIENT_NAMES_EN;
+        targetContainer.innerHTML = GameState.currentCustomer.target.map(ingKey => `
+          <span class="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded text-[10px] font-semibold border border-amber-600/40">
+            ${namesDict[ingKey]}
+          </span>
+        `).join('');
+      }
+    }
+
+    window.onload = function() {
+      initSteamCanvas();
+      renderSteam();
+
+      document.getElementById('btnStartGame').addEventListener('click', startGame);
+      document.getElementById('btnPlayAgain').addEventListener('click', startGame);
+      
+      document.getElementById('btnOpenSimmer').addEventListener('click', () => openModal('modalSimmer'));
+      document.getElementById('btnOpenPassport').addEventListener('click', () => openModal('modalPassport'));
+      document.getElementById('btnResultPassport').addEventListener('click', () => openModal('modalPassport'));
+      document.getElementById('btnOpenHowTo').addEventListener('click', () => openModal('modalHowTo'));
+
+      document.getElementById('btnClearBowl').addEventListener('click', clearBowl);
+      document.getElementById('btnServeBowl').addEventListener('click', serveBowl);
+
+      document.getElementById('langToggleBtn').addEventListener('click', toggleLanguage);
+
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        SoundEngine.init();
+        SoundEngine.enabled = !SoundEngine.enabled;
+        document.getElementById('soundToggleBtn').textContent = SoundEngine.enabled ? '🔊' : '🔇';
+      });
+
+      window.addEventListener('resize', initSteamCanvas);
+    };
+  </script>
+</body>
+</html>
