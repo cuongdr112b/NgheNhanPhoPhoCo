@@ -217,8 +217,11 @@
             </div>
 
             <div class="bg-[#fffaf0] border-2 border-[#1e1915] rounded-xl p-3 mt-3 flex-1 flex flex-col justify-center neo-shadow">
-              <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#246b45] mb-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#246b45]"></span>Bé Phởn AI chấm tay nghề
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#246b45]">
+                  <span class="w-2 h-2 rounded-full bg-[#246b45]"></span>Bé Phởn AI chấm tay nghề
+                </div>
+                <span id="cReviewTag" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#fbf3e4] border border-[#1e1915] text-[#6b5d50]">Dự phòng</span>
               </div>
               <p id="cReview" class="text-[12.5px] leading-relaxed font-medium text-[#1e1915]"></p>
             </div>
@@ -289,11 +292,7 @@
       <!-- TAB 2: HỎI ĐÁP SONG NGỮ BÉ PHỞN AI -->
       <div id="paneChat" class="hidden flex-1 flex flex-col min-h-[340px] max-h-[65vh]">
         <div id="chatLog" class="selectable flex-1 overflow-y-auto space-y-2.5 bg-stone-950/80 border border-stone-800 rounded-2xl p-3 text-xs mb-2.5"></div>
-
-        <!-- Gợi ý hỏi nhanh VI/EN -->
         <div id="chatChips" class="flex flex-wrap gap-1.5 mb-2"></div>
-
-        <!-- Ô nhập câu hỏi -->
         <div class="flex gap-1.5">
           <input id="chatInput" type="text" maxlength="200" placeholder="Hỏi bằng tiếng Việt hoặc English..." class="selectable flex-1 bg-stone-800 border border-amber-700/50 focus:border-amber-400 outline-none rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-400" />
           <button id="chatSendBtn" onclick="sendChat()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold rounded-xl text-xs shrink-0">Gửi</button>
@@ -319,7 +318,7 @@
   </footer>
 
   <script>
-    // Đường dẫn Cloudflare Worker của bạn đã được gắn sẵn
+    // Đường dẫn Cloudflare Worker đã gắn sẵn
     const WORKER_URL = "https://pho-ai-proxy.cuongdr112.workers.dev";
 
     const $ = (id) => document.getElementById(id);
@@ -438,7 +437,7 @@
       win() { [523, 659, 784].forEach((f, i) => this.beep('sine', f, f, 0.3, 0.22, i * 0.08)); }
     };
 
-    const S = { active: false, lang: 'vi', score: 0, time: 60, combo: 0, maxCombo: 1, traps: 0, served: 0, brothBonus: false, mult: 1, cust: null, bowl: [], patience: 100, tId: null, pId: null, toastId: null, aiCache: {}, chatReady: false, chatBusy: false, pTab: 'shops' };
+    const S = { active: false, lang: 'vi', score: 0, time: 60, combo: 0, maxCombo: 1, traps: 0, served: 0, brothBonus: false, mult: 1, cust: null, bowl: [], patience: 100, tId: null, pId: null, toastId: null, aiCache: {}, aiFailed: {}, chatReady: false, chatBusy: false, pTab: 'shops', runId: 0 };
 
     let steamCtx, particles = [];
     function initSteam() {
@@ -503,13 +502,20 @@
       if (!isShop) setTimeout(() => $('chatInput').focus(), 80);
     }
 
-    function appendChat(role, text, id = '') {
+    function appendChat(role, text, id = '', source = '') {
       const log = $('chatLog');
       const isUser = role === 'user';
+      let badgeHtml = '';
+      if (!isUser && source === 'live') {
+        badgeHtml = '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-900/80 text-emerald-300 border border-emerald-500/40">✨ Live AI</span>';
+      } else if (!isUser && source.startsWith('fallback')) {
+        const reason = source.includes(':') ? ` • ${escHtml(source.split(':')[1])}` : '';
+        badgeHtml = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-stone-900 text-stone-400 border border-stone-600">Dự phòng${reason}</span>`;
+      }
       const html = `
         <div ${id ? `id="${id}"` : ''} class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[85%] rounded-2xl px-3 py-2 leading-relaxed ${isUser ? 'bg-amber-600 text-white rounded-br-sm' : 'bg-stone-800 border border-amber-700/40 text-stone-100 rounded-bl-sm'}">
-            ${!isUser ? '<div class="text-[10px] font-extrabold text-amber-400 mb-0.5">🍜 Bé Phởn AI</div>' : ''}
+          <div class="max-w-[88%] rounded-2xl px-3 py-2 leading-relaxed ${isUser ? 'bg-amber-600 text-white rounded-br-sm' : 'bg-stone-800 border border-amber-700/40 text-stone-100 rounded-bl-sm'}">
+            ${!isUser ? `<div class="flex items-center justify-between gap-2 mb-1"><span class="text-[10px] font-extrabold text-amber-400">🍜 Bé Phởn AI</span>${badgeHtml}</div>` : ''}
             <div>${escHtml(text)}</div>
           </div>
         </div>`;
@@ -570,6 +576,9 @@
       appendChat('ai', replyLang === 'en' ? 'Simmering an answer...' : 'Đang chần bánh trả lời bạn...', typingId);
 
       let replyText = '';
+      let source = 'fallback';
+      let errHint = '';
+
       if (WORKER_URL) {
         try {
           const r = await fetch(WORKER_URL, {
@@ -577,34 +586,103 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ type: 'chat', message: msg, replyLang })
           });
+          const raw = await r.text();
           if (r.ok) {
-            const d = await r.json();
-            if (d && d.reply) replyText = d.reply;
+            let d = {};
+            try { d = JSON.parse(raw); } catch { d = { reply: raw }; }
+            const candidate = d.reply || d.answer || d.text || d.message || (typeof d === 'string' ? d : '');
+            if (candidate && String(candidate).trim()) {
+              replyText = String(candidate).trim();
+              source = 'live';
+            } else {
+              console.warn('[AI Chat] HTTP 200 nhưng thiếu trường reply:', d);
+              errHint = 'sai JSON';
+            }
+          } else {
+            console.error(`[AI Chat] HTTP ${r.status}:`, raw);
+            errHint = `HTTP ${r.status}`;
           }
-        } catch {}
+        } catch (e) {
+          console.error('[AI Chat] Lỗi kết nối/CORS:', e);
+          errHint = 'lỗi mạng/CORS';
+        }
+      } else {
+        errHint = 'chưa có URL';
       }
+
       if (!replyText) {
-        await new Promise(res => setTimeout(res, 350));
+        await new Promise(res => setTimeout(res, 250));
         replyText = localBilingualAnswer(msg);
+        source = errHint ? `fallback:${errHint}` : 'fallback';
       }
 
       const typingEl = $(typingId);
       if (typingEl) typingEl.remove();
-      appendChat('ai', replyText);
+      appendChat('ai', replyText, '', source);
       S.chatBusy = false;
       $('chatSendBtn').disabled = false;
     }
 
-    function prefetchAI() {
+    function updateAiBadge(custId) {
+      const badge = $('aiBadge');
+      if (!badge) return;
+      if (S.aiCache[custId]) {
+        badge.textContent = '✨ Live AI';
+        badge.className = 'text-[9px] px-1.5 py-0.5 bg-emerald-900 text-emerald-200 border border-emerald-400/60 rounded-full font-bold';
+      } else if (WORKER_URL && !S.aiFailed[custId]) {
+        badge.textContent = '⏳ Đang gọi AI...';
+        badge.className = 'text-[9px] px-1.5 py-0.5 bg-amber-950/80 text-amber-300 border border-amber-600/50 rounded-full font-bold';
+      } else {
+        badge.textContent = 'AI Persona';
+        badge.className = 'text-[9px] px-1.5 py-0.5 bg-stone-800 text-stone-300 border border-stone-600 rounded-full font-bold';
+      }
+    }
+
+    async function fetchDialogueFor(c, myRunId) {
+      if (!WORKER_URL || myRunId !== S.runId) return;
+      const orderSummary = c.target.map(id => INGREDIENTS.find(x => x.id === id).vi).join(', ');
+      try {
+        const r = await fetch(WORKER_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'dialogue', characterId: c.id, orderSummary })
+        });
+        const raw = await r.text();
+        if (myRunId !== S.runId) return;
+        if (!r.ok) {
+          console.error(`[AI Dialogue ${c.id}] HTTP ${r.status}:`, raw);
+          S.aiFailed[c.id] = true;
+        } else {
+          const d = JSON.parse(raw);
+          if (d && d.order && d.praise && d.forbidden_roast) {
+            S.aiCache[c.id] = d;
+            if (S.active && S.cust && S.cust.id === c.id && S.lang === 'vi') {
+              $('custQuote').textContent = `"${d.order}"`;
+            }
+          } else {
+            console.warn(`[AI Dialogue ${c.id}] Thiếu trường JSON:`, d);
+            S.aiFailed[c.id] = true;
+          }
+        }
+      } catch (e) {
+        console.error(`[AI Dialogue ${c.id}] Lỗi kết nối:`, e);
+        S.aiFailed[c.id] = true;
+      }
+      if (S.active && S.cust && S.cust.id === c.id) {
+        updateAiBadge(c.id);
+      }
+    }
+
+    async function prefetchAI(myRunId) {
       S.aiCache = {};
+      S.aiFailed = {};
       if (!WORKER_URL) return;
-      CUSTOMERS.forEach(async c => {
-        const orderSummary = c.target.map(id => INGREDIENTS.find(x => x.id === id).vi).join(', ');
-        try {
-          const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'dialogue', characterId: c.id, orderSummary }) });
-          if (r.ok) { const d = await r.json(); if (d.order && d.praise && d.forbidden_roast) S.aiCache[c.id] = d; }
-        } catch {}
-      });
+      const first = S.cust;
+      const ordered = first ? [first, ...CUSTOMERS.filter(c => c.id !== first.id)] : [...CUSTOMERS];
+      for (const c of ordered) {
+        if (!S.active || myRunId !== S.runId) break;
+        await fetchDialogueFor(c, myRunId);
+      }
     }
     const getLines = (c) => S.aiCache[c.id] || c.fallback;
 
@@ -615,7 +693,7 @@
       return { title: 'Nghệ Nhân Tập Sự Đầy Triển Vọng', review: `Mở hàng với ${st.score} Uy Tín và ${st.bowlsServed} bát phở lên bàn. ${st.usedBrothBonus ? 'Nước dùng sá sùng đã rất thơm,' : 'Thử kích hoạt Buồng Hầm Sá Sùng,'} tăng tốc thêm chút là lên danh bếp ngay!`, matched_shop: 'Phở Lâm Hàng Vải', shop_reason: 'Chỉn chu từng bước và trân trọng vị ngọt thanh tao nguyên bản.' };
     }
 
-    function renderCard(ai, st) {
+    function renderCard(ai, st, isLive = false) {
       $('cId').textContent = st.cardCode;
       $('cTitle').textContent = ai.title;
       $('cScore').textContent = st.score.toLocaleString('vi-VN');
@@ -625,16 +703,33 @@
       $('cReview').textContent = `"${ai.review}"`;
       $('cShop').textContent = ai.matched_shop;
       $('cShopReason').textContent = ai.shop_reason;
+      const tag = $('cReviewTag');
+      if (tag) {
+        tag.textContent = isLive ? '✨ Live AI' : 'Dự phòng';
+        tag.className = isLive
+          ? 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#d9f2e4] border border-[#246b45] text-[#1a5234]'
+          : 'text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-[#fbf3e4] border border-[#1e1915] text-[#6b5d50]';
+      }
     }
 
     async function loadEndCard(st) {
-      renderCard(localReview(st), st);
+      renderCard(localReview(st), st, false);
       if (!WORKER_URL) return;
       $('aiLoading').classList.remove('hidden');
       try {
         const r = await fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'review', stats: st }) });
-        if (r.ok) { const ai = await r.json(); if (ai.title && ai.review) renderCard(ai, st); }
-      } catch {} finally { $('aiLoading').classList.add('hidden'); }
+        const raw = await r.text();
+        if (r.ok) {
+          const ai = JSON.parse(raw);
+          if (ai && ai.title && ai.review) renderCard(ai, st, true);
+        } else {
+          console.error(`[AI Review] HTTP ${r.status}:`, raw);
+        }
+      } catch (e) {
+        console.error('[AI Review] Lỗi:', e);
+      } finally {
+        $('aiLoading').classList.add('hidden');
+      }
     }
 
     async function downloadCard() {
@@ -677,7 +772,7 @@
       $('custName').textContent = S.cust.name[S.lang];
       $('custVibe').textContent = S.cust.vibe[S.lang];
       $('custQuote').textContent = `"${S.lang === 'vi' ? lines.order : (S.cust.fallback.order_en || lines.order)}"`;
-      $('aiBadge').textContent = S.aiCache[S.cust.id] ? '✨ Live AI' : 'AI Persona';
+      updateAiBadge(S.cust.id);
       $('orderBadges').innerHTML = S.cust.target.map(id => `<span class="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded text-[10px] font-semibold border border-amber-600/40">${INGREDIENTS.find(x => x.id === id)[S.lang]}</span>`).join('');
 
       clearInterval(S.pId);
@@ -721,7 +816,7 @@
     }
 
     function hitTrap(id) {
-      if (!S.active) return;
+      if (!S.active || !S.cust) return;
       Sound.err(); S.combo = 0; S.traps++; S.score = Math.max(0, S.score - 30); updateHUD();
       const b = $('bowlEl'); b.classList.add('animate-shake', 'ring-4', 'ring-red-600');
       setTimeout(() => b.classList.remove('animate-shake', 'ring-4', 'ring-red-600'), 450);
@@ -763,11 +858,12 @@
 
     function startGame() {
       Sound.init();
-      Object.assign(S, { active: true, score: 0, time: 60, combo: 0, maxCombo: 1, traps: 0, served: 0, cust: null, bowl: [] });
+      S.runId++;
+      Object.assign(S, { active: true, score: 0, time: 60, combo: 0, maxCombo: 1, traps: 0, served: 0, cust: null, bowl: [], aiCache: {}, aiFailed: {} });
       $('timerBadge').textContent = '60s';
       $('bePhonText').textContent = 'Nồi nước dùng đã sôi! Giữ chuỗi Combo để cuối ca nhận Thẻ Hệ Phở xịn nhé!';
       $('viewStart').classList.add('hidden'); $('viewResult').classList.add('hidden'); $('viewGame').classList.remove('hidden');
-      initSteam(); updateHUD(); prefetchAI(); spawnCustomer();
+      initSteam(); updateHUD(); spawnCustomer(); prefetchAI(S.runId);
       clearInterval(S.tId);
       S.tId = setInterval(() => {
         S.time--; $('timerBadge').textContent = `${S.time}s`;
@@ -809,6 +905,7 @@
         const lines = getLines(S.cust);
         $('custName').textContent = S.cust.name[S.lang]; $('custVibe').textContent = S.cust.vibe[S.lang];
         $('custQuote').textContent = `"${S.lang === 'vi' ? lines.order : (S.cust.fallback.order_en || lines.order)}"`;
+        updateAiBadge(S.cust.id);
         $('orderBadges').innerHTML = S.cust.target.map(id => `<span class="px-1.5 py-0.5 bg-stone-800 text-amber-300 rounded text-[10px] font-semibold border border-amber-600/40">${INGREDIENTS.find(x => x.id === id)[S.lang]}</span>`).join('');
       }
     }
