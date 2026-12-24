@@ -319,8 +319,8 @@
   </footer>
 
   <script>
-    // Dán URL Cloudflare Worker của bạn vào đây để bật Live Gemini AI (để trống "" vẫn chạy mượt bằng tri thức dự phòng song ngữ)
-    const WORKER_URL = "";
+    // Đường dẫn Cloudflare Worker của bạn đã được gắn sẵn
+    const WORKER_URL = "https://pho-ai-proxy.cuongdr112.workers.dev";
 
     const $ = (id) => document.getElementById(id);
     const escHtml = (s) => String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -422,7 +422,6 @@
       }
     };
 
-    // Web Audio gọn nhẹ
     const Sound = {
       ctx: null, on: true,
       init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); },
@@ -441,7 +440,6 @@
 
     const S = { active: false, lang: 'vi', score: 0, time: 60, combo: 0, maxCombo: 1, traps: 0, served: 0, brothBonus: false, mult: 1, cust: null, bowl: [], patience: 100, tId: null, pId: null, toastId: null, aiCache: {}, chatReady: false, chatBusy: false, pTab: 'shops' };
 
-    // Khói Canvas
     let steamCtx, particles = [];
     function initSteam() {
       const c = $('steamCanvas');
@@ -489,9 +487,6 @@
       }
     }
 
-    // =========================================================================
-    // HỎI – ĐÁP SONG NGỮ VỚI BÉ PHỞN AI (LIVE GEMINI + FALLBACK VI/EN)
-    // =========================================================================
     function openPassport(tab = 'shops') {
       openModal('modalPassport');
       renderPassportContent();
@@ -522,7 +517,6 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    // Nhận diện câu hỏi là tiếng Anh hay tiếng Việt
     function detectQuestionLang(text) {
       const hasViAccent = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text);
       if (hasViAccent) return 'vi';
@@ -601,7 +595,6 @@
       $('chatSendBtn').disabled = false;
     }
 
-    // Hybrid AI: Nạp trước thoại khách + Chấm Thẻ Hệ Phở cuối ca
     function prefetchAI() {
       S.aiCache = {};
       if (!WORKER_URL) return;
@@ -657,7 +650,6 @@
       finally { btn.disabled = false; btn.textContent = prev; }
     }
 
-    // Gameplay Helpers
     function toast(msg, ok = true, ms = 2100) {
       const t = $('toast'), b = $('toastBox');
       b.textContent = msg;
