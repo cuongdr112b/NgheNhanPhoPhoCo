@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    html { color-scheme: dark; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
     .font-serif-title { font-family: 'Playfair Display', serif; }
     .bg-tiles { background-color: #2b1f1d; background-image: radial-gradient(#4a3834 1px, transparent 1px); background-size: 16px 16px; }
@@ -15,6 +16,22 @@
     .neo-shadow { box-shadow: 3px 3px 0 #1e1915; }
     .neo-shadow-lg { box-shadow: 4px 4px 0 #1e1915; }
     .selectable { user-select: text; -webkit-user-select: text; }
+
+    /* Custom scrollbar đồng bộ tone tối - vàng hổ phách */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(12, 10, 9, 0.55); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #b45309, #78350f);
+      border-radius: 9999px;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #f59e0b, #b45309); }
+    ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    ::-webkit-scrollbar-corner { background: transparent; }
+    @supports not selector(::-webkit-scrollbar) {
+      * { scrollbar-width: thin; scrollbar-color: #b45309 #1c1917; }
+    }
+
     @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px) rotate(-2deg)} 40%,80%{transform:translateX(8px) rotate(2deg)} }
     .animate-shake { animation: shake 0.4s ease-in-out; }
     @media (max-width: 390px) { .card-scale { transform: scale(0.88); transform-origin: top center; margin-bottom: -76px; } }
@@ -79,12 +96,12 @@
           🔥 <span id="txtSimmer">Hầm Sá Sùng (+25%)</span>
         </button>
       </div>
-      <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mt-5 text-xs text-amber-400/90">
-        <button onclick="openPassport('shops')" class="hover:text-amber-200 underline">📜 <span id="txtPassportBtn">Hộ Chiếu Phở</span></button>
+      <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4 mt-5 text-xs text-amber-400/90">
+        <button onclick="openPassport('shops')" class="inline-flex items-center gap-1 no-underline hover:text-amber-200 transition-colors">📜 <span id="txtPassportBtn">Hộ Chiếu Phở</span></button>
         <span>•</span>
-        <button onclick="openPassport('chat')" class="hover:text-emerald-300 text-emerald-400 font-bold underline">💬 <span id="txtAskBtn">Hỏi Bé Phởn AI (VI/EN)</span></button>
+        <button onclick="openPassport('chat')" class="inline-flex items-center gap-1 no-underline hover:text-emerald-300 text-emerald-400 font-bold transition-colors">💬 <span id="txtAskBtn">Hỏi Bé Phởn AI (VI/EN)</span></button>
         <span>•</span>
-        <button onclick="openModal('modalHowTo')" class="hover:text-amber-200 underline">📖 <span id="txtHowToBtn">Quy Chuẩn</span></button>
+        <button onclick="openModal('modalHowTo')" class="inline-flex items-center gap-1 no-underline hover:text-amber-200 transition-colors">📖 <span id="txtHowToBtn">Quy Chuẩn</span></button>
       </div>
     </section>
 
@@ -282,7 +299,7 @@
       </div>
 
       <!-- TAB 1: 4 QUÁN PHỞ -->
-      <div id="paneShops" class="overflow-y-auto space-y-2.5 text-xs pr-0.5 flex-1">
+      <div id="paneShops" class="overflow-y-auto space-y-2.5 text-xs pr-1.5 flex-1">
         <div id="shopList" class="space-y-2.5"></div>
         <button onclick="switchPassportTab('chat')" class="w-full py-2.5 bg-emerald-800/80 hover:bg-emerald-700 text-emerald-100 font-bold rounded-xl border border-emerald-500/40">
           💬 <span id="btnJumpChat">Hỏi thêm Bé Phởn AI (Tiếng Việt / English)</span>
